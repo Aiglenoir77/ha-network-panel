@@ -48,7 +48,7 @@ ROUTER_PLATFORMS = (
 # Integrations read for their Wi-Fi networks only (UniFi Insights: its "WiFi Network" devices; its network devices are
 # the UniFi Network integration's)
 WIFI_PLATFORMS = ("unifi_insights",)
-DNS_PLATFORMS = ("adguard", "pi_hole")
+DNS_PLATFORMS = ("adguard", "pi_hole", "nextdns")
 # UniFi WAN (holdestmade/Unifi-WAN): the speed test run by the UniFi gateway itself, not limited by the link of the
 # Home Assistant host; preferred when it has a result
 SPEED_PLATFORMS = ("unifi_wan", "speedtestdotnet", "speedtestdotcom", "fastdotcom")
@@ -93,6 +93,7 @@ SOURCE_NAMES = {
     "unifi_insights": "UniFi Insights",
     "adguard": "AdGuard Home",
     "pi_hole": "Pi-hole",
+    "nextdns": "NextDNS",
     "unifi_wan": "UniFi WAN",
     "speedtestdotnet": "Speedtest.net",
     "speedtestdotcom": "Speedtest.net",
