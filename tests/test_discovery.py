@@ -199,6 +199,67 @@ async def test_dns_speed_and_proxy(hass: HomeAssistant):
     assert inv.box is None
 
 
+async def test_nextdns_discovery(hass: HomeAssistant):
+    nextdns = _entry(hass, "nextdns", "Maison")
+    dev = _device(hass, nextdns, "ndns", "Maison", manufacturer="NextDNS Inc.")
+    queries = _entity(
+        hass, nextdns, dev, "sensor", "maison_requetes_dns", key="all_queries", category=er.EntityCategory.DIAGNOSTIC
+    )
+    blocked = _entity(
+        hass,
+        nextdns,
+        dev,
+        "sensor",
+        "maison_requetes_dns_bloquees",
+        key="blocked_queries",
+        category=er.EntityCategory.DIAGNOSTIC,
+    )
+    ratio = _entity(
+        hass,
+        nextdns,
+        dev,
+        "sensor",
+        "maison_taux_de_requetes_dns_bloquees",
+        key="blocked_queries_ratio",
+        category=er.EntityCategory.DIAGNOSTIC,
+    )
+    encrypted = _entity(
+        hass,
+        nextdns,
+        dev,
+        "sensor",
+        "maison_requetes_chiffrees",
+        key="encrypted_queries",
+        category=er.EntityCategory.DIAGNOSTIC,
+    )
+    block_page = _entity(
+        hass, nextdns, dev, "switch", "maison_block_page", key="block_page", category=er.EntityCategory.CONFIG
+    )
+    ai = _entity(
+        hass,
+        nextdns,
+        dev,
+        "switch",
+        "maison_ai_threat_detection",
+        key="ai_threat_detection",
+        category=er.EntityCategory.CONFIG,
+    )
+    _entity(hass, nextdns, dev, "switch", "maison_bloquer_youtube", key="block_youtube", category=er.EntityCategory.CONFIG)
+    clear_logs = _entity(
+        hass, nextdns, dev, "button", "maison_effacer_les_journaux", key="clear_logs", category=er.EntityCategory.CONFIG
+    )
+
+    inv = async_inventory(hass)
+    assert inv.dns is not None
+    assert inv.dns["platform"] == "nextdns"
+    assert inv.dns["entities"]["queries"] == queries
+    assert inv.dns["entities"]["blocked"] == blocked
+    assert inv.dns["entities"]["ratio"] == ratio
+    assert inv.dns["details"] == [encrypted]
+    assert inv.dns["switches"] == [block_page, ai]
+    assert inv.dns["buttons"] == [clear_logs]
+
+
 async def test_openwrt_ubus_keeps_its_nodes(hass: HomeAssistant):
     ubus = _entry(hass, "openwrt_ubus", "OpenWrt")
     node = _device(hass, ubus, "node", "Main router", "Linksys E8450", "OpenWrt")
