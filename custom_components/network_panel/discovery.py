@@ -112,8 +112,8 @@ FAN_RE = re.compile(r"fan", re.IGNORECASE)
 WIFI_RE = re.compile(r"wi-?fi|wlan|ssid|guest", re.IGNORECASE)
 PORT_RE = re.compile(r"port[ _-]?(\d{1,2})(?!\d)", re.IGNORECASE)
 DNS_SLOTS = {
-    "queries": re.compile(r"^(dns_)?queries(_today)?$|dns_queries_today|^dns_queries$", re.IGNORECASE),
-    "blocked": re.compile(r"dns_queries_blocked$|ads_blocked(_today)?$", re.IGNORECASE),
+    "queries": re.compile(r"^(dns_)?queries(_today)?$|dns_queries_today|^dns_queries$|^all_queries$", re.IGNORECASE),
+    "blocked": re.compile(r"dns_queries_blocked$|ads_blocked(_today)?$|^blocked_queries$", re.IGNORECASE),
     "ratio": re.compile(r"ratio|percentage|percent", re.IGNORECASE),
     "speed": re.compile(r"processing|average|speed|response", re.IGNORECASE),
     "clients": re.compile(r"clients", re.IGNORECASE),
@@ -479,17 +479,30 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
             if platform in DNS_PLATFORMS:
                 if inv.dns is None:
                     dns_slots = _first(entry_entities, "sensor", DNS_SLOTS)
+                    dns_switches = [e.entity_id for e in entry_entities if e.domain == "switch"]
+                    if platform == "nextdns":
+                        # NextDNS exposes dozens of per-app/category block_* switches; keep security/privacy settings first
+                        core_switches = [
+                            e.entity_id
+                            for e in entry_entities
+                            if e.domain == "switch"
+                            and (not _key(e).startswith("block_") or _key(e) == "block_page")
+                        ]
+                        dns_switches = (core_switches or dns_switches)[:16]
                     inv.dns = {
                         "platform": platform,
                         "title": entry.title,
                         "entities": dns_slots,
-                        "switches": [e.entity_id for e in entry_entities if e.domain == "switch"],
+                        "switches": dns_switches,
                         # The other counters (parental, safe browsing, rules, clients…), its buttons (refresh the
-                        # filters) and pending updates, as ha-dns-filter-card shows them
+                        # filters) and pending updates, as ha-dns-filter-card shows them. NextDNS marks all its
+                        # counters as diagnostic.
                         "details": [
                             e.entity_id
                             for e in entry_entities
-                            if e.domain == "sensor" and e.entity_id not in dns_slots.values() and not e.entity_category
+                            if e.domain == "sensor"
+                            and e.entity_id not in dns_slots.values()
+                            and (not e.entity_category or platform == "nextdns")
                         ][:8],
                         "buttons": [e.entity_id for e in entry_entities if e.domain == "button"],
                         "updates": [e.entity_id for e in entry_entities if e.domain == "update"],
