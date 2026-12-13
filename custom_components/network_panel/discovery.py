@@ -481,12 +481,11 @@ def async_inventory(hass: HomeAssistant) -> Inventory:
                     dns_slots = _first(entry_entities, "sensor", DNS_SLOTS)
                     dns_switches = [e.entity_id for e in entry_entities if e.domain == "switch"]
                     if platform == "nextdns":
-                        # NextDNS exposes dozens of per-app/category block_* switches; keep security/privacy settings first
+                        # NextDNS exposes dozens of per-app/category block_* switches: keep security/privacy first
                         core_switches = [
                             e.entity_id
                             for e in entry_entities
-                            if e.domain == "switch"
-                            and (not _key(e).startswith("block_") or _key(e) == "block_page")
+                            if e.domain == "switch" and (not _key(e).startswith("block_") or _key(e) == "block_page")
                         ]
                         dns_switches = (core_switches or dns_switches)[:16]
                     inv.dns = {

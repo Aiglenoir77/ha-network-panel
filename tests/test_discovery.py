@@ -244,7 +244,9 @@ async def test_nextdns_discovery(hass: HomeAssistant):
         key="ai_threat_detection",
         category=er.EntityCategory.CONFIG,
     )
-    _entity(hass, nextdns, dev, "switch", "maison_bloquer_youtube", key="block_youtube", category=er.EntityCategory.CONFIG)
+    _entity(
+        hass, nextdns, dev, "switch", "maison_bloquer_youtube", key="block_youtube", category=er.EntityCategory.CONFIG
+    )
     clear_logs = _entity(
         hass, nextdns, dev, "button", "maison_effacer_les_journaux", key="clear_logs", category=er.EntityCategory.CONFIG
     )
